@@ -23,9 +23,13 @@ def load_corpus(path: Path) -> str:
 
     Hint: this is three lines. `open()`, or `Path.read_text()`. Mind the
     encoding: read it as utf-8, and your own corpus may need you to mean it.
+    # Example (shipped guide):
+    #   path   = Path("data/HealthWellnessGuide.txt")
+    #   result = "The Personal Wellness Guide\n\nIntroduction: ..."   # str
+    #   len(result) = 16206 characters
     """
-    raise NotImplementedError("Write load_corpus() in retrieval_app/corpus.py")
-
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
 
 def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> list[str]:
     """Split one long string into a list of overlapping chunks.
@@ -46,5 +50,20 @@ def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) ->
 
     Hint: a range() that steps by (chunk_size - chunk_overlap), slicing as it
     goes. Why does the step subtract the overlap rather than add it?
+    # Example (defaults: chunk_size=1000, chunk_overlap=200):
+    #   len(text) = 16206
+    #   step      = 1000 - 200 = 800
+    #   range(0, 16206, 800) -> i = 0, 800, 1600, ..., 16000   (21 values)
+    #
+    #   chunk 0  = text[0:1000]
+    #   chunk 1  = text[800:1800]      <- chars 800-999 repeated (the overlap)
+    #   chunk 20 = text[16000:17000]   <- only 206 chars; slicing past the end is safe
+    #
+    #   result = ["The Personal Wellness Guide...", "...", ...]   # 21 strings
     """
-    raise NotImplementedError("Write split_corpus() in retrieval_app/corpus.py")
+    step = chunk_size - chunk_overlap
+    chunks_list = []
+    for i in range(0, len(text), step):
+        chunks_list.append(text[i: i+chunk_size])
+
+    return chunks_list

@@ -7,7 +7,10 @@ in the pipeline to change and often the most effective.
 from .index import Hit, client
 
 CHAT_MODEL = "gpt-4.1-mini"
-
+SYSTEM_PROMPT = """You are a helpful personal health wellness assistant that answers based strictly on provided context.
+  - Only answer questions using information from the provided context.
+  - If the context doesn't contain relevant information, respond with "I don't have information about that."
+  - Do not use external knowledge"""
 
 def build_messages(question: str, hits: list[Hit]) -> list[dict]:
     """Assemble the messages list sent to the chat model.
@@ -31,8 +34,20 @@ def build_messages(question: str, hits: list[Hit]) -> list[dict]:
     Hint: Session 2's RAG_SYSTEM_TEMPLATE is a good starting point, and a
     better one once you have read Step 3's failures and edited it.
     """
-    raise NotImplementedError("Write build_messages() in retrieval_app/answer.py")
+    blocks = []
+    if not hits:
+        context = "I don't have information about that"
+    else:
+        for hit in hits:
+            blocks.append(f"chunk {hit.chunk_id}\n{hit.text}")
+        context = "\n\n".join(blocks)
+    user_message = f"""Context:{context}\n
+Question:{question}"""
 
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_message},
+    ]
 
 def answer(question: str, hits: list[Hit]) -> str:
     """Call the chat model and return its reply as a string.
@@ -41,4 +56,5 @@ def answer(question: str, hits: list[Hit]) -> str:
     then dig out `.choices[0].message.content`. Look up what `temperature`
     does to your results when you run the same question twice.
     """
-    raise NotImplementedError("Write answer() in retrieval_app/answer.py")
+    response = client().chat.completions.create(model=CHAT_MODEL, messages=build_messages(question, hits), temperature=0)
+    return response.choices[0].message.content
