@@ -6,15 +6,17 @@ One row one decision. This week is the first one. By Week 5 this file will expla
 
 **What I changed**
 
-> One sentence.
+> I tried raising `k` in `search` from 3 to 5, and reverted to 3.
 
 **Why**
 
-> Which of your failures it targeted, and the before/after score.
+> It targeted rows 5 and 6, where the chunk with the answer ranked just outside the top 3. With k=5 both chunks (8 and 16) came back, and row 6 improved, but row 5's answer didn't change, and rows 3 and 8 got worse: row 8 went from a correct refusal to an invented link between sleep and social connections. Passes went from 5 to 4, so the bottleneck was generation, not retrieval.
 
 **What would change my mind**
 
-> The condition under which you would undo it.
+> I'd go back to k=5 if I used 500/200 chunks, because smaller chunks make sharper matches but an answer is spread across more chunks, so increasing `k` would address that.
+>
+> **Follow-up:** I tested this condition at 500/200 with k=5, and it held: 6/10 passed (up from 5/10 on the baseline). Row 1 got its full Partial Crunches instructions back, row 5 picked up the rest of the sleep advice, and row 8 refused correctly again. I'm keeping 1000/200 with k=3 for this week; the remaining failures (rows 3, 6, 9, 10) are all generation problems that no chunk or `k` setting fixed.
 
 ---
 
@@ -81,10 +83,36 @@ Notes:
 - Generation is the bottleneck: in row 5 the model had chunk 8 and didn't use it; in row 6 it used chunk 16 but kept adding unsupported claims.
 - More context gave the model more loosely related text to stretch into an answer (rows 3 and 8). Row 8 going from a correct refusal to an invented claim is the most serious change.
 
+### Step 4 experiment: 500/200 chunks with k=5 (55 chunks, run with `-k 5`)
+
+Tests the "what would change my mind" condition: smaller chunks make sharper matches but spread an answer across more chunks, so a larger `k` should make up for it.
+
+| # | Question | 1000/200, k=3 | 1000/200, k=5 | 500/200, k=5 | Notes |
+|---|----------|---------------|---------------|--------------|-------|
+| 1 | Lower back | ✅ | ✅ | ✅ | chunk 4 (full Partial Crunches) now retrieved (5th, 0.448); full instructions restored. At 500/200 with k=3 this question failed |
+| 2 | Car tire | ✅ | ✅ | ✅ | exact fallback; top 0.114 |
+| 3 | Tea + dehydration | ❌ partial | ❌ worse | ❌ partial | still pads: "if the tea you drink contains water, it can contribute to your overall hydration" |
+| 4 | Sleep stages | ✅ | ✅ | ✅ | chunk 19 (0.601) holds the full list |
+| 5 | Sleep habits | ❌ partial | ❌ partial | ✅ | now includes blackout curtains, white noise, earplugs and mattress (chunks 21, 22) plus the appendix sleep checklist (chunks 52, 53) |
+| 6 | Immune meal plans | ❌ | ❌ partial | ❌ partial | uses the immunity nutrients (Vitamin C, D, Zinc, E), but still relabels the generic Ch. 5 sample day and attaches nutrients the guide doesn't (e.g. mixed greens for vitamin C); Elderberry missed |
+| 7 | Iron deficiency | ✅ | ✅ | ✅ | exact fallback; top 0.294 |
+| 8 | Sleep + social | ✅ | ❌ regression | ✅ | correct refusal again; no invented link |
+| 9 | Habit + stress | ❌ | ❌ | ❌ | still a false refusal; top chunks 28 (long-term stress management) and 27 both 0.600 |
+| 10 | Digital habits | ❌ partial | ❌ partial | ❌ partial | same added explanations of "20-20-20" and "digital sabbaths" |
+
+**Tally:** 1000/200 k=3 gave 5 ✅. 1000/200 k=5 gave 4 ✅. **500/200 k=5 gives 6 ✅.**
+
+Notes:
+
+- The condition held: with smaller chunks, k=5 brought back the chunks that k=3 missed (chunk 4 for lower back) without the regression seen at 1000/200 with k=5 (row 8).
+- Smaller chunks mean k=5 still sends about 2,500 characters of context, less than k=3 at 1000/200 (about 3,000), so the model has less loosely related text to stretch. This is a likely reason row 8 stopped inventing a link.
+- Rows 3, 6, 9 and 10 are unchanged in kind: they are generation failures (padding, unsupported claims, false refusal) that no chunk or `k` setting fixed.
+- `__main__.py` sets the `-k` option's default to 3 and always passes it, so changing `search`'s default to 5 has no effect on a plain run. These results were run with `-k 5` explicitly.
+
 ### Open ideas to test
 
 - ~~k=5 on default settings~~: done above; net regression.
-- 500/200 with `-k 5`: does chunk 4 come back for the lower-back question?
+- ~~500/200 with `-k 5`~~: done above; 6/10, best so far.
 - A stricter prompt ("respond **only** with the fallback") for question 3.
 - A score threshold: decline questions scored 0.128 (car tire) and 0.440 (tea); real matches scored 0.546–0.748.
 
