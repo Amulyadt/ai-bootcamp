@@ -16,7 +16,7 @@ One row one decision. This week is the first one. By Week 5 this file will expla
 
 > I'd go back to k=5 if I used 500/200 chunks, because smaller chunks make sharper matches but an answer is spread across more chunks, so increasing `k` would address that.
 >
-> **Follow-up:** I tested this condition at 500/200 with k=5, and it held: 6/10 passed (up from 5/10 on the baseline). Row 1 got its full Partial Crunches instructions back, row 5 picked up the rest of the sleep advice, and row 8 refused correctly again. I'm keeping 1000/200 with k=3 for this week; the remaining failures (rows 3, 6, 9, 10) are all generation problems that no chunk or `k` setting fixed.
+> **Follow-up:** I tested this condition at 500/200 with k=5, and it held: 6/10 passed (up from 5/10 on the baseline). Row 1 got its full Partial Crunches instructions back, row 5 picked up the rest of the sleep advice, and row 8 refused correctly again. I'm switching to 500/200 with k=5 because it scored 6/10, my best tested result. Rows 3, 6, 9 and 10 still fail at generation, which no chunk or `k` setting fixed.
 
 ---
 
@@ -107,7 +107,8 @@ Notes:
 - The condition held: with smaller chunks, k=5 brought back the chunks that k=3 missed (chunk 4 for lower back) without the regression seen at 1000/200 with k=5 (row 8).
 - Smaller chunks mean k=5 still sends about 2,500 characters of context, less than k=3 at 1000/200 (about 3,000), so the model has less loosely related text to stretch. This is a likely reason row 8 stopped inventing a link.
 - Rows 3, 6, 9 and 10 are unchanged in kind: they are generation failures (padding, unsupported claims, false refusal) that no chunk or `k` setting fixed.
-- `__main__.py` sets the `-k` option's default to 3 and always passes it, so changing `search`'s default to 5 has no effect on a plain run. These results were run with `-k 5` explicitly.
+- `__main__.py` sets the `-k` option's default to 5 and always passes it, so `search`'s own default (3) has no effect on a plain run. These results were run with `-k 5` explicitly.
+- **Note:** after this experiment I changed the app's defaults to match: `chunk_size` 1000 → 500 in `corpus.py` and the `-k` default 3 → 5 in `__main__.py`. A plain `uv run python -m retrieval_app "..."` now runs 500/200 with k=5 (55 chunks).
 
 ### Open ideas to test
 

@@ -31,7 +31,7 @@ def load_corpus(path: Path) -> str:
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
 
-def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> list[str]:
+def split_corpus(text: str, chunk_size: int = 500, chunk_overlap: int = 200) -> list[str]:
     """Split one long string into a list of overlapping chunks.
 
     Args:
