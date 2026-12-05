@@ -89,7 +89,7 @@ Tests the "what would change my mind" condition: smaller chunks make sharper mat
 
 | # | Question | 1000/200, k=3 | 1000/200, k=5 | 500/200, k=5 | Notes |
 |---|----------|---------------|---------------|--------------|-------|
-| 1 | Lower back | ✅ | ✅ | ✅ | chunk 4 (full Partial Crunches) now retrieved (5th, 0.448); full instructions restored. At 500/200 with k=3 this question failed |
+| 1 | Lower back | ✅ | ✅ | ✅ | chunk 4 (full Partial Crunches) now retrieved (5th, 0.448); full instructions restored. At 500/200 with k=3 this question failed, passed with k=5 |
 | 2 | Car tire | ✅ | ✅ | ✅ | exact fallback; top 0.114 |
 | 3 | Tea + dehydration | ❌ partial | ❌ worse | ❌ partial | still pads: "if the tea you drink contains water, it can contribute to your overall hydration" |
 | 4 | Sleep stages | ✅ | ✅ | ✅ | chunk 19 (0.601) holds the full list |
