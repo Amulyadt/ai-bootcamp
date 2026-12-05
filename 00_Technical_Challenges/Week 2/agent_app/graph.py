@@ -1,20 +1,21 @@
 """Stage 3: the agent loop, built from scratch with LangGraph.
 
-YOUR CODE GOES HERE. `should_continue` and `build_agent_graph` raise NotImplementedError.
-
 This is the Session 4 notebook, Task 2 and Task 5 — the ReAct loop as an explicit graph.
 `AgentState`, the system prompt, and the model name are given. The two things you write are
 the router (the one real decision in any agent) and the graph that wires it together.
 """
 
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, TypedDict, Callable
 
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import BaseMessage, SystemMessage, AIMessage
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 from langgraph.graph.message import add_messages
+from langchain_openai import ChatOpenAI
+from langgraph.prebuilt import ToolNode
+from langgraph.graph import StateGraph, START, END
 
-from .index import CHAT_MODEL
+from .index import CHAT_MODEL, SCOPE_THRESHOLD
 
 SYSTEM_PROMPT = (
     "You are a supportive wellness assistant with a health & wellness knowledge base.\n"
@@ -26,12 +27,19 @@ SYSTEM_PROMPT = (
     "- For anything else, just answer directly.\n"
     "- Be encouraging, and remind users to consult a professional for medical concerns."
 )
-
-
+COLLECTION_NAME = "health_wellness_guide"
+DECLINE_MESSAGE = (
+    "I couldn't find that in my wellness guide, so I'd rather not guess. "
+    "I can help with exercise, nutrition, sleep, stress, habits, and similar wellness topics. "
+    "If your question is about one of those, try rephrasing it with words like 'sleep' or 'stress'. "
+    "For medical questions, please consult a healthcare professional."
+)
 class AgentState(TypedDict):
     """The agent's whole memory: a list of messages, appended to as it loops."""
 
     messages: Annotated[list[BaseMessage], add_messages]
+    in_scope: bool        # set by the scope node: does the guide cover this question?
+    scope_score: float    # top similarity between the question and the guide
 
 
 def should_continue(state: AgentState) -> Literal["tools", "end"]:
@@ -43,10 +51,17 @@ def should_continue(state: AgentState) -> Literal["tools", "end"]:
     This function is the decision `create_agent` made for you in Session 3. Look at the last
     message in `state["messages"]` and check its `.tool_calls`.
     """
-    raise NotImplementedError("Write should_continue() in agent_app/graph.py")
+    if state["messages"] and state["messages"][-1].tool_calls:
+        return "tools"
+    return "end"
 
+def route_scope(state: AgentState) -> Literal["agent", "decline"]:
+    """Route in-scope questions to the agent; decline everything else without calling the model."""
+    if state["in_scope"]:
+        return "agent"
+    return "decline"
 
-def build_agent_graph(tools: list[BaseTool]) -> Runnable:
+def build_agent_graph(tools: list[BaseTool], scope_scorer: Callable[[str], float]) -> Runnable:
     """Wire the ReAct loop and compile it.
 
     Args:
@@ -75,4 +90,41 @@ def build_agent_graph(tools: list[BaseTool]) -> Runnable:
     Guardrail worth knowing: a compiled graph takes a `recursion_limit` at invoke time, so a
     confused loop stops instead of running forever. Bounding it cleanly is a Step 4 option.
     """
-    raise NotImplementedError("Write build_agent_graph() in agent_app/graph.py")
+
+    llm = ChatOpenAI(model=CHAT_MODEL, temperature=0)
+    llm_with_tools = llm.bind_tools(tools)
+
+    def scope_node(state: AgentState) -> dict:
+        """Score the user's question against the guide and record whether it is in scope."""
+        question = state["messages"][0].content
+        score = scope_scorer(str(question))
+        return {"in_scope": score >= SCOPE_THRESHOLD, "scope_score": score}
+
+    def decline_node(state: AgentState) -> dict:
+        """Answer out-of-scope questions with a fixed message: no model call, no retrieval."""
+        return {"messages": [AIMessage(content=DECLINE_MESSAGE)]}
+
+    def agent_node(state: AgentState) -> dict[str, list[BaseMessage]]:
+        """The agent node: prepend the system prompt, call the model, and return the response."""
+        messages = [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
+        response = llm_with_tools.invoke(messages)
+        return {"messages": [response]}
+
+    tool_node = ToolNode(tools)
+    return build_graph(scope_node, agent_node, tool_node, decline_node).compile()
+
+
+def build_graph(scope_node, agent_node, tool_node, decline_node) -> StateGraph[AgentState]:
+    graph = StateGraph(AgentState)
+    graph.add_node("scope", scope_node)
+    graph.add_node("agent", agent_node)
+    graph.add_node("tools", tool_node)
+    graph.add_node("decline", decline_node)
+
+    graph.add_edge(START, "scope") # changed: was START -> "agent"
+    graph.add_conditional_edges("scope", route_scope, {"agent": "agent", "decline": "decline"})
+    graph.add_edge("decline", END)
+
+    graph.add_conditional_edges("agent", should_continue, {"tools": "tools", "end": END})   # unchanged
+    graph.add_edge("tools", "agent")                                                         # unchanged
+    return graph

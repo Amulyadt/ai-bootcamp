@@ -1,7 +1,5 @@
 """Stage 1: load, split, embed the corpus, and hand back a retriever.
 
-YOUR CODE GOES HERE. `build_retriever` raises NotImplementedError.
-
 You did all of this in the Session 4 notebook (`Agentic_RAG_From_Scratch.ipynb`,
 Task 4). Two differences here:
   - `api.py` calls this exactly once, in the FastAPI lifespan, and holds the retriever for
@@ -12,7 +10,14 @@ Task 4). Two differences here:
 
 from pathlib import Path
 
+from langchain_community.document_loaders import TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain_qdrant import QdrantVectorStore
 from langchain_core.retrievers import BaseRetriever
+from qdrant_client import QdrantClient
+from qdrant_client.http.models import VectorParams, Distance
+from typing import Callable
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 QDRANT_PATH = Path(__file__).resolve().parent.parent / "qdrant_storage"  # on-disk, gitignored
@@ -21,7 +26,8 @@ QDRANT_PATH = Path(__file__).resolve().parent.parent / "qdrant_storage"  # on-di
 # (gpt-5.6-luna/terra are reasoning-only and can't tool-call over chat completions.)
 CHAT_MODEL = "gpt-5.4-mini"
 EMBEDDING_MODEL = "text-embedding-3-small"
-
+COLLECTION_NAME = "health_wellness_guide"
+SCOPE_THRESHOLD = 0.40  # if the question is 0.40 similar to the guide, answer it
 
 def build_retriever(corpus_path: Path, k: int = 3) -> BaseRetriever:
     """Load the corpus, split it, embed it into Qdrant, and return a retriever.
@@ -55,4 +61,52 @@ def build_retriever(corpus_path: Path, k: int = 3) -> BaseRetriever:
     Hosted/shared instead? Run a Qdrant server and swap the client for
     `QdrantClient(url="http://localhost:6333")` — that's the multi-process production path.
     """
-    raise NotImplementedError("Write build_retriever() in agent_app/index.py")
+
+    loader = TextLoader(f'{corpus_path}', encoding='utf-8')
+    documents = loader.load()
+
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500, 
+        chunk_overlap=100,
+        length_function=len
+    )
+
+    chunks = text_splitter.split_documents(documents)
+
+    embedding_model = OpenAIEmbeddings(model=EMBEDDING_MODEL)
+    embedding_dim = 1536  # hardcode for text-embedding-3-small, avoids an extra API call
+
+    client = QdrantClient(path=str(QDRANT_PATH))
+    if not client.collection_exists(COLLECTION_NAME):
+        client.create_collection(
+            collection_name=COLLECTION_NAME,
+            vectors_config=VectorParams(size=embedding_dim, distance=Distance.COSINE),
+        )
+
+    vector_store = QdrantVectorStore(client=client, 
+                                     collection_name=COLLECTION_NAME, 
+                                     embedding=embedding_model)
+    if client.count(COLLECTION_NAME).count == 0:
+        for i, chunk in enumerate(chunks):
+            chunk.metadata["chunk_id"] = i
+        vector_store.add_documents(chunks)
+        print(f"Embedded and stored {len(chunks)} chunks in '{COLLECTION_NAME}'")
+
+    retriever = vector_store.as_retriever(search_kwargs={"k": k})
+    return retriever    
+
+def build_scope_scorer(retriever: BaseRetriever) -> Callable[[str], float]:
+    """Return a function that scores how close a question is to the guide (higher = closer).
+
+    Reuses the retriever's vector store, because on-disk Qdrant allows only one client.
+    """
+    vector_store = retriever.vectorstore
+
+    def score_question(question: str) -> float:
+        results = vector_store.similarity_search_with_score(question, k=1)
+        if not results:
+            return 0.0
+        doc, score = results[0]
+        return score
+
+    return score_question

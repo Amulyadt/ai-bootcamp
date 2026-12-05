@@ -1,8 +1,8 @@
 """Stage 4: run the agent and shape its messages into the AskResponse contract.
 
 `build_agent` is written for you (it just composes your three stubs). `answer_question`
-is YOURS — and it is the real lesson of the week: an agent emits a sprawling list of
-messages; an API promises one clean, validated object. You close that gap here.
+is the real lesson of the week: an agent emits a sprawling list of
+messages; an API promises one clean, validated object.
 """
 
 from pathlib import Path
@@ -11,10 +11,9 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import Runnable
 
 from .graph import build_agent_graph
-from .index import build_retriever
+from .index import build_retriever, build_scope_scorer
 from .schemas import AskRequest, AskResponse, Source, TraceStep
-from .tools import build_web_search_tool, make_search_tool
-
+from .tools import build_web_search_tool, make_search_tool, WELLNESS_SEARCH_TOOL_NAME
 
 def build_agent(corpus_path: Path, k: int = 3) -> Runnable:
     """Compose the three stubs into one ready agent. Called ONCE at startup by api.py.
@@ -34,7 +33,8 @@ def build_agent(corpus_path: Path, k: int = 3) -> Runnable:
     web_search = build_web_search_tool()  # None unless TAVILY_API_KEY is set
     if web_search is not None:
         tools.append(web_search)
-    return build_agent_graph(tools)
+    scope_scorer = build_scope_scorer(retriever)
+    return build_agent_graph(tools, scope_scorer)
 
 
 def answer_question(request: AskRequest, agent: Runnable) -> AskResponse:
@@ -73,4 +73,48 @@ def answer_question(request: AskRequest, agent: Runnable) -> AskResponse:
     live on `getattr(msg, "tool_calls", None)`. A ToolMessage carries `.name` and `.content`.
     Keep this function pure data-shaping — no model or retriever calls happen here.
     """
-    raise NotImplementedError("Write answer_question() in agent_app/service.py")
+    result = agent.invoke({"messages": [HumanMessage(content=request.question)]})
+    messages = result["messages"]
+
+    answer = messages[-1].content
+    trace = []
+    sources = []
+    used_retrieval = False
+
+    for msg in messages:
+        msg_type = getattr(msg, "type", None)
+        if msg_type == "ai":
+            tool_calls = getattr(msg, "tool_calls", None)
+            if tool_calls:
+                for call in tool_calls:
+                    tool_name = call["name"]
+                    tool_args = call["args"]
+                    trace.append(TraceStep(node="agent", detail=f"{tool_name}({tool_args})"))
+                    if tool_name == WELLNESS_SEARCH_TOOL_NAME:
+                        used_retrieval = True
+        elif msg_type == "tool":
+            tool_name = msg.name
+            content = msg.content
+            trace.append(TraceStep(node="tools", detail=f"{tool_name} returned: {content[:200]}"))
+
+            if msg.name == WELLNESS_SEARCH_TOOL_NAME:
+                used_retrieval = True
+                # Parse sources from the tool message content
+                lines = msg.content.splitlines()
+                current_source = None
+                for line in lines:
+                    if line.startswith("[source chunk_id="):
+                        if current_source:
+                            sources.append(current_source)
+                        parts = line.strip("[]").split()
+                        chunk_id = int(parts[1].split("=")[1])
+                        score = float(parts[2].split("=")[1])
+                        current_source = Source(chunk_id=chunk_id, score=score, preview="")
+                    elif current_source:
+                        current_source.preview += line + "\n"
+                if current_source:
+                    sources.append(current_source)
+    # Trim preview to ~160 chars
+    for source in sources:
+        source.preview = source.preview.strip()[:160]
+    return AskResponse(answer=answer, trace=trace, used_retrieval=used_retrieval, sources=sources)
