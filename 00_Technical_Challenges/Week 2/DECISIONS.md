@@ -99,19 +99,19 @@ flowchart TD
             START([START])
 
             SCOPE["scope node ★"]
-            SCOPE_EMBED["💰 OpenAI Embedding"]
+            SCOPE_EMBED["OpenAI Embedding"]
             SCOPE_SEARCH["Qdrant - Top 1 Similarity Search"]
             ROUTE{"route_scope<br/>Score >= 0.40?"}
 
             DECLINE["decline node ★<br/>Predefined decline message"]
 
             AGENT["agent node"]
-            LLM["💰 OpenAI Chat Model<br/>Called on each agent pass"]
+            LLM["OpenAI Chat Model<br/>Called on each agent pass"]
             CONTINUE{"should_continue<br/>Tool calls present?"}
 
             TOOLS["tools node - ToolNode"]
             SEARCH["search_wellness_knowledge"]
-            EMBED["💰 OpenAI Embedding"]
+            EMBED["OpenAI Embedding"]
             RETRIEVER["Qdrant Retriever - Top 3"]
 
             END([END])
@@ -168,7 +168,7 @@ flowchart TD
 ### Legend
 
 - ★ — Step 4 scope validation improvement
-- 💰 — Paid OpenAI API call
+- — Paid OpenAI API call
 - **Amber** — Scope validation and decline route
 - **Pink** — Paid API calls
 - **Blue** — Agent execution and tool loop
