@@ -46,4 +46,45 @@ def build_specialists(worker: ChatOpenAI, tools: list | None = None) -> list[dic
         from Deep Agents Task 12's ``specialist(name, desc, expertise)`` helper,
         then write prompts in your own words.
     """
-    raise NotImplementedError("subagents.py: implement build_specialists (Pillar ③)")
+    specialists = [
+        {
+            "name": "exercise_specialist",
+            "description": "Handles exercise routines and physical activity guidance.",
+            "system_prompt": (
+                "You are an exercise specialist for a wellness coach. Provide concise, "
+                "evidence-based, practical guidance on exercise routines. Respect the "
+                "user's constraints (e.g., bad knee: no high-impact exercises). "
+                "Call the search_guide first,"
+                " and if not found, use tavily_search for current facts."
+            ),
+            "tools": tools or [],
+            "model": worker,
+        },
+        {
+            "name": "nutrition_specialist",
+            "description": "Handles nutrition advice and dietary guidance.",
+            "system_prompt": (
+                "You are a nutrition specialist for a wellness coach. Provide concise, "
+                "evidence-based, practical guidance on nutrition and dietary choices. "
+                "Respect the user's constraints (e.g., peanut allergy: no peanuts). "
+                "Call the search_guide first,"
+                " and if not found, use tavily_search for current facts."
+            ),
+            "tools": tools or [],
+            "model": worker,
+        },
+        {
+            "name": "mindfulness_specialist",
+            "description": "Handles mindfulness, sleep, and mental well-being guidance.",
+            "system_prompt": (
+                "You are a mindfulness and sleep specialist for a wellness coach. Provide concise, "
+                "evidence-based, practical guidance on mindfulness practices and sleep hygiene. "
+                "Respect the user's constraints (e.g., bad knee: no high-impact exercises). "
+                "Call the search_guide first,"
+                " and if not found, use tavily_search for current facts."
+            ),
+            "tools": tools or [],
+            "model": worker,
+        },
+    ]
+    return specialists
