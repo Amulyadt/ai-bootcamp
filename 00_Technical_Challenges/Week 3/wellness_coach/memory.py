@@ -18,7 +18,11 @@ then write your own - pasting them in is not the assignment.
 
 from __future__ import annotations
 
+import uuid
+
+from langchain_core.tools import tool
 from langgraph.store.memory import InMemoryStore
+from langchain_openai import OpenAIEmbeddings
 
 EMBED_MODEL = "text-embedding-3-small"
 EMBED_DIMS = 1536
@@ -42,7 +46,8 @@ def build_store() -> InMemoryStore:
         the core challenge (one run, many conversations); making it survive a
         restart - SqliteStore / PostgresStore - is the headline Step 4 swap.
     """
-    raise NotImplementedError("memory.py: implement build_store (Pillar ④)")
+    embeddings = OpenAIEmbeddings(model=EMBED_MODEL)
+    return InMemoryStore(index={"embed": embeddings, "dims": EMBED_DIMS})
 
 
 def make_memory_tools(store: InMemoryStore, user_id: str) -> list:
@@ -72,4 +77,29 @@ def make_memory_tools(store: InMemoryStore, user_id: str) -> list:
         each hit's ``.value["text"]`` is what you stored. This is Deep Agents
         Task 8's ``remember_fact`` / ``recall_facts``, scoped to ``user_id``.
     """
-    raise NotImplementedError("memory.py: implement make_memory_tools (Pillar ④)")
+    user_namespace = (user_id, "preferences")
+
+    @tool
+    def remember_preference(preference: str) -> str:
+        """Add user preference to the store.
+        
+        Call this when the user shares a new or updated goal, 
+        constraint, injury, allergy, or preference.
+        """
+        key = str(uuid.uuid4())
+        store.put(user_namespace, key=key, value={"text": preference})
+        return f"Preference remembered: {preference}"
+
+    @tool
+    def recall_preferences(query: str) -> str:
+        """Return user preferences that relate to the query.
+        
+        Call this before giving any plan or recommendation,
+        e.g. "what snacks can I eat?".
+        """
+        results = store.search(user_namespace, query=query, limit=5)
+        if not results:
+            return "No preferences found related to your query."
+        return "\n".join(hit.value["text"] for hit in results)
+
+    return [remember_preference, recall_preferences]

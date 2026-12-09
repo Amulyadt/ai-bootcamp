@@ -1,0 +1,20 @@
+{
+  "prompt": "Are there any 2026 studies on walking after dinner and sleep quality?",
+  "seconds": 50.5,
+  "coordinator_tools": [
+    "recall_preferences",
+    "task"
+  ],
+  "task_calls": [
+    "general-purpose"
+  ],
+  "specialist_tools": [
+    "read_file",
+    "ls",
+    "search_guide",
+    "search_guide",
+    "search_guide"
+  ],
+  "summarized": 0,
+  "reply": "I couldn’t verify any **2026 peer-reviewed study directly testing whether walking after dinner improves sleep quality**. That means “none verified so far,” not necessarily that none will appear—2026 indexing may still be incomplete.\n\nClosest evidence:\n\n- **Gale et al., 2024, BMJ Open Sport & Exercise Medicine**: Brief activity breaks throughout a four-hour evening period increased subsequent sleep by about **28 minutes** versus prolonged sitting. However, the activities weren’t walking and weren’t specifically after dinner.  \n  DOI: https://doi.org/10.1136/bmjsem-2023-001774\n- **Stutz et al., 2019, Sports Medicine**: A systematic review found that evening exercise generally did **not impair sleep**; vigorous exercise ending within roughly an hour of bedtime was the main potential exception.  \n  DOI: https://doi.org/10.1007/s40279-018-1015-0\n- Post-meal walking trials, including **Reynolds et al., 2016**, show improved evening glucose control, but they **did not measure sleep**.  \n  DOI: https://doi.org/10.1007/s00125-016-4085-2\n\n**Bottom line:** A gentle after-dinner walk is biologically plausible and unlikely to disrupt sleep for most people, but there isn’t verified direct 2026 evidence showing that it improves sleep quality."
+}

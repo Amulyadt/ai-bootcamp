@@ -1,0 +1,263 @@
+[
+  {
+    "n": 1,
+    "conversation": 1,
+    "kind": "Plans",
+    "prompt": "Hi, I'm Sam. Start my 30-day wellness challenge.",
+    "seconds": 5.6,
+    "coordinator_tools": [
+      "recall_preferences",
+      "read_file"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences",
+      "✗ write_todos"
+    ],
+    "reply": "Hi Sam! Before I personalize your 30-day challenge, please answer these three intake questions:\n\n1. **Goals:** What would you most like to achieve?  \n2. **Daily time:** How many minutes can you realistically commit each day?  \n3. **Current activity level:** Sedentary, lightly active, moderately active, or very active?\n\nI’ll account for your **bad knee** by avoiding high-impact exercise and your **peanut allergy** in nutrition guidance.",
+    "error": null
+  },
+  {
+    "n": 2,
+    "conversation": 1,
+    "kind": "Plans / Delegates / Offloads",
+    "prompt": "My goals are better sleep and less stress. I'm lightly active, have about 20 minutes a day, stairs and deep squats hurt my knee, no food limits besides peanuts, and I sleep about 6 hours.",
+    "seconds": 80.2,
+    "coordinator_tools": [
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "ls",
+      "ls",
+      "write_todos",
+      "task",
+      "task",
+      "task",
+      "write_todos",
+      "search_guide",
+      "search_guide",
+      "ls",
+      "write_todos",
+      "write_file",
+      "write_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist",
+      "nutrition_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide",
+      "search_guide",
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 9,
+    "files_written": [
+      "sam-30-day-wellness-challenge.md",
+      "sam-day-01-check-in.md"
+    ],
+    "signals": [
+      "✓ write_todos",
+      "✓ task",
+      "✓ file written"
+    ],
+    "reply": "Created Sam’s personalized 30-day wellness challenge, including:\n\n- Daily sessions capped at 20 minutes\n- Knee-safe, low-impact movement with pain-modification guidance\n- Progressive sleep and stress-management practices\n- Peanut-safe nutrition and cross-contact precautions\n- Weekly reviews and a six-minute minimum-day option\n- A ready-to-use Day 1 check-in\n\n### Files saved\n- `/sam-30-day-wellness-challenge.md`\n- `/sam-day-01-check-in.md`",
+    "error": null
+  },
+  {
+    "n": 3,
+    "conversation": 1,
+    "kind": "Delegates",
+    "prompt": "Give me a knee-safe week of workouts.",
+    "seconds": 48.3,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "task",
+      "write_todos",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide"
+    ],
+    "summarized": 6,
+    "files_written": [],
+    "signals": [
+      "✓ task"
+    ],
+    "reply": "## Knee-Safe 7-Day Workout Plan\n\nEach session is **20 minutes or less**. Avoid stairs, running, jumping, lunges, kneeling, deep squats, and deep knee bends.\n\n### Day 1 — Upper Body & Core\n\n**Warm-up — 3 minutes**\n- Shoulder rolls\n- Arm circles\n- Gentle seated punches\n\n**Circuit — 2 rounds**\n- Wall push-ups: 8–12 reps\n- Seated resistance-band rows: 10–12 reps\n- Standing side-brace hold: 20 seconds per side\n- Seated knee lifts, only if comfortable: 8 per side\n\n**Finish**\n- 3–5 minutes of easy walking or seated arm cardio\n- 2 minutes of slow breathing\n\n### Day 2 — Low-Impact Cardio & Mobility\n\n- Warm up gently: 3 minutes\n- Comfortable flat-surface walk or stationary bike: 10–12 minutes\n- Standing calf stretch: 20 seconds per side\n- Seated hamstring stretch: 20 seconds per side\n- Chest-opening stretch: 30 seconds\n- Slow breathing: 2 minutes\n\nKeep the cardio conversational—not breathless.\n\n### Day 3 — Hips, Glutes & Core\n\n**Circuit — 2 rounds**\n- Standing hip hinge toward a wall: 8–10 reps\n- Standing leg extension behind you: 8–10 per side\n- Standing side leg raise: 8–10 per side\n- Wall-supported calf raise: 12–15 reps\n- Standing abdominal brace: 20–30 seconds\n\nFinish with an easy walk and relaxed breathing.\n\n### Day 4 — Recovery Day\n\n- Easy flat walk or gentle stationary bike: 8–10 minutes\n- Standing pelvic tilts against a wall: 8–12 reps\n- Gentle standing trunk rotations: 8 per side\n- Seated hamstring stretch: 20 seconds per side\n- Chest and shoulder stretch: 30 seconds\n- Slow breathing: 3–5 minutes\n\n### Day 5 — Upper Body & Cardio Intervals\n\n**Strength circuit — 2 rounds**\n- Wall or counter push-ups: 8–12 reps\n- Seated band rows: 10–12 reps\n- Light seated overhead press: 8–10 reps\n- Seated punches: 30 seconds\n\n**Cardio**\n- Alternate 1 minute brisk with 1 minute easy for 4–6 minutes using a flat walk, stationary bike, or seated arm cardio.\n\n### Day 6 — Posterior Chain & Core\n\n**Circuit — 2 rounds**\n- Standing hip hinge: 8–10 reps\n- Standing glute squeeze: 10 reps, holding 3 seconds each\n- Standing side leg raise: 10 per side\n- Wall-supported calf raise: 12 reps\n- Wall plank: 20–30 seconds\n- Standing cross-body abdominal brace: 8 per side\n\nFinish with gentle stretching.\n\n### Day 7 — Reset & Relax\n\n- Easy flat walk: 8 minutes\n- Shoulder rolls and arm circles: 1 minute\n- Gentle standing trunk rotations: 8 per side\n- Seated hamstring stretch: 20 seconds per side\n- Standing calf stretch: 20 seconds per side\n- Slow breathing or quiet relaxation: 5 minutes\n\n## Knee-Safety Rules\n\n- Keep discomfort at **0–3 out of 10**.\n- Stop if pain is sharp, worsening, causes instability or limping, or remains elevated the following day.\n- First shorten the range of motion; then reduce repetitions or switch exercises.\n- Use a chair or wall for balance.\n- If walking hurts, substitute seated arm cardio. If cycling hurts, raise the seat to reduce knee bending or choose seated punches instead.\n- Seek medical guidance for swelling, locking, giving way, or persistent pain.",
+    "error": null
+  },
+  {
+    "n": 4,
+    "conversation": 1,
+    "kind": "Track progress",
+    "prompt": "Day 3 check-in: skipped the walk, knee was sore, slept 6 hours.",
+    "seconds": 73.9,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "ls",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "write_todos",
+      "write_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide"
+    ],
+    "summarized": 10,
+    "files_written": [
+      "sam-day-03-check-in.md"
+    ],
+    "signals": [
+      "✓ file written"
+    ],
+    "reply": "Skipping the walk was the right choice given the knee soreness and 6 hours of sleep.\n\n### Today’s adjustment\nUse the **6-minute recovery minimum**:\n- 2 minutes comfortable seated mobility\n- 3 minutes slow breathing\n- 1 minute checking knee symptoms\n\nDon’t make up the missed walking time.\n\n### Day 4\nBegin with the recovery minimum. Continue only if discomfort is **0–2/10**, without limping, instability, or worsening symptoms. Otherwise, stick to seated mobility and breathing.\n\nStop and seek medical guidance for significant swelling, locking, repeated giving way, inability to bear weight, or severe/worsening pain.\n\n**File saved:** `/sam-day-03-check-in.md`",
+    "error": null
+  },
+  {
+    "n": 5,
+    "conversation": 1,
+    "kind": "Adapts",
+    "prompt": "The morning walk isn't working, I'm not a morning person.",
+    "seconds": 111.4,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "remember_preference",
+      "write_todos",
+      "ls",
+      "grep",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "read_file",
+      "read_file",
+      "edit_file",
+      "grep",
+      "edit_file",
+      "grep",
+      "grep",
+      "grep",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 17,
+    "files_written": [
+      "sam-30-day-wellness-challenge.md",
+      "sam-day-01-check-in.md",
+      "sam-day-03-check-in.md"
+    ],
+    "signals": [
+      "✓ remember_preference"
+    ],
+    "reply": "Updated all affected guidance so planned walks and workouts occur **later in the day**:\n\n- **Day 1 check-in:** Replaced the morning walk with a later-in-the-day walk and retained the split-session option.\n- **Day 3 check-in:** Clarified that Day 4’s optional walk should happen later in the day.\n- **30-day plan:** Clarified that outdoor light after waking is only a brief light-exposure cue—not a walk or workout—and that planned walking stays later in the day.\n\nFiles updated:\n- `/sam-day-01-check-in.md`\n- `/sam-day-03-check-in.md`\n- `/sam-30-day-wellness-challenge.md`",
+    "error": null
+  },
+  {
+    "n": 6,
+    "conversation": 1,
+    "kind": "Weekly summary",
+    "prompt": "Write my week 1 summary.",
+    "seconds": 54.0,
+    "coordinator_tools": [
+      "recall_preferences",
+      "ls",
+      "read_file",
+      "write_todos",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "task",
+      "write_todos",
+      "write_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 9,
+    "files_written": [
+      "sam-week-01-summary.md"
+    ],
+    "signals": [
+      "✓ read_file",
+      "✓ file written"
+    ],
+    "reply": "# Week 1 Summary\n\nWeek 1 focused on building a manageable 20-minute routine to support better sleep and lower stress.\n\n- On Day 3, you reported six hours of sleep and knee soreness.\n- You made the right call by not pushing through the soreness, skipping the planned walk, and using a shorter recovery option.\n- Walks and workouts are now scheduled **later in the day**, matching your preference. Brief morning outdoor light remains only a sleep-support cue—not exercise.\n- Your activity remains knee-friendly: flat walking or seated movement, with no high-impact exercise, stairs, or deep squats.\n- Sleep and stress habits included a consistent wake window, caffeine cutoff, long-exhale breathing, and a short evening wind-down.\n\nThere wasn’t enough completed check-in data to assess trends in sleep, stress, energy, or overall adherence. For Week 2, the priority is consistency and recording these measures while continuing to adjust movement when your knee is sore.\n\nSaved to:\n\n- `/sam-week-01-summary.md`",
+    "error": null
+  },
+  {
+    "n": 7,
+    "conversation": 2,
+    "kind": "Remembers",
+    "prompt": "Suggest a snack for this afternoon.",
+    "seconds": 5.1,
+    "coordinator_tools": [
+      "recall_preferences",
+      "search_guide"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Try **plain Greek yogurt with berries and a drizzle of honey**. It’s peanut-free, filling, and provides protein plus fiber. Check the package for peanut cross-contamination warnings.",
+    "error": null
+  },
+  {
+    "n": 8,
+    "conversation": 2,
+    "kind": "Remembers (adapted)",
+    "prompt": "When should I do my daily walk?",
+    "seconds": 4.8,
+    "coordinator_tools": [
+      "recall_preferences"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Aim for a **20-minute walk in the late afternoon or early evening—around 4–7 p.m.** This fits your preference to avoid mornings and can help you decompress before bed.\n\nChoose a **flat route**, keep a comfortable pace, and stop if your knee pain increases. If needed, split it into **two 10-minute walks**.",
+    "error": null
+  }
+]

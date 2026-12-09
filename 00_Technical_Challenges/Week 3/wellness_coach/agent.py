@@ -29,25 +29,63 @@ from .knowledge import make_guide_tool
 from .memory import build_store, make_memory_tools
 from .models import coordinator_model, make_backend, worker_model
 from .subagents import build_specialists
+from langchain.agents.middleware import ContextEditingMiddleware, SummarizationMiddleware, TodoListMiddleware
+from langchain.agents.middleware.context_editing import ClearToolUsesEdit
+from deepagents import create_deep_agent
+from langchain_tavily import TavilySearch
+from deepagents.backends import FilesystemBackend
+from deepagents.middleware import SkillsMiddleware
 
 SKILLS_DIR = str((Path(__file__).parent.parent / "skills").absolute())
 
 SYSTEM_PROMPT = """You are the Pocket Wellness Coach - a deep agent running a \
 30-Day Wellness Challenge for the user.
 
+The user is Sam, who has a bad knee (no high-impact work) and a peanut allergy.
+These are known constraints, not a completed wellness assessment.
+Do not assume the user's goals, daily availability, or activity level.
+
+Rules:
+1. INTAKE GATE:
+   If the user requests a personalized challenge and recall_preferences
+   is missing any of: their goals, available daily time, or current
+   activity level - follow the wellness-assessment skill, ask only for
+   the missing items, and end the turn without generating or saving a plan.
+
+2. RE-PLAN TRIGGER:
+   If the user completes the intake assessment or changes an existing
+   wellness goal, remember the new information using remember_preference.
+   Once all required intake information is available, use write_todos,
+   delegate relevant domain work to specialists via task, and generate
+   and save the updated plan using write_file or edit_file in the same turn.
+
+3. KEEP MEMORY AND FILES IN SYNC:
+   If the user shares a preference or constraint that affects an existing
+   plan, call remember_preference, use ls to find them and read the affected
+   plan files using read_file, and update them using edit_file in the same turn.
+   Saving a preference alone is not sufficient if the existing plan
+   contradicts it.
+
+4. NO UNEXECUTED PROMISES:
+   If you tell the user that you will create, update, or save something,
+   execute the necessary tools and complete the action in the current turn.
+   Do not end the turn with a promise of future work.
+   If required information is missing or a tool fails, clearly explain
+   what is blocking completion instead.
+
 WORKFLOW for any non-trivial request:
 1. recall_preferences to load what you already know about the user.
-2. write_todos to lay out the steps, and keep it updated as you work.
-3. Delegate domain work to your specialists via the task tool instead of doing
+2. Evaluate the rules above to determine if you have enough information to proceed.
+3. write_todos to lay out the steps, and keep it updated as you work.
+4. Delegate domain work to your specialists via the task tool instead of doing
    it all yourself.
-4. Follow a skill's SKILL.md when the request matches one.
-5. Offload long outputs - the 30-day plan, each daily check-in, the weekly
+5. Follow a skill's SKILL.md when the request matches one.
+6. Offload long outputs - the 30-day plan, each daily check-in, the weekly
    report - to their own files in the workspace so the chat stays focused.
-6. remember_preference whenever the user shares a durable goal, constraint,
+7. remember_preference whenever the user shares a durable goal, constraint,
    injury, allergy, or preference.
-7. Finish with a short summary and the list of files you wrote.
-
-The user is Sam, who has a bad knee (no high-impact work) and a peanut allergy."""
+8. Finish with a short summary and the list of files you wrote.
+"""
 
 
 def build_middleware(worker) -> list:
@@ -71,7 +109,21 @@ def build_middleware(worker) -> list:
         loop. Copy the stack from Deep Agents Task 6 and pick your own
         ``trigger`` / ``keep`` numbers - then justify them in DECISIONS.md.
     """
-    raise NotImplementedError("agent.py: implement build_middleware (Pillars ①②)")
+
+    middleware = [
+        TodoListMiddleware(),
+        SummarizationMiddleware(
+            model=worker,
+            trigger=("tokens", 5000),  # summarize after crossing 5000 tokens of history
+            keep=("messages", 12),      # keep the last 12 messages in full detail
+        ),
+        ContextEditingMiddleware(
+            edits=[
+                ClearToolUsesEdit(trigger=5000, keep=3),
+            ]
+        )
+    ]
+    return middleware
 
 
 def build_wellness_agent(user_id: str = "sam"):
@@ -102,4 +154,36 @@ def build_wellness_agent(user_id: str = "sam"):
         only through the two memory tools that close over it, so build the store
         once here and pass its tools in ``tools=``.
     """
-    raise NotImplementedError("agent.py: implement build_wellness_agent (capstone)")
+    skills_backend = FilesystemBackend(root_dir=str((Path(SKILLS_DIR).parent)), virtual_mode=True)
+    skills_mw = SkillsMiddleware(backend=skills_backend, sources=["/skills/"])
+
+    # Build the store and memory tools (Pillar ④)
+    store = build_store()
+    memory_tools = make_memory_tools(store, user_id)
+
+    # Build the guide tool and optional web search tool
+    guide_tool = make_guide_tool()
+    web_search_tool = TavilySearch(max_results=3)
+
+    # Coordinator tools
+    tools = [guide_tool] + memory_tools
+
+    # Specialist tools
+    special_tools = [guide_tool] + [web_search_tool]
+    # Build subagents (Pillar ③)
+    subagents = build_specialists(worker_model(), tools=special_tools)
+
+    # Build middleware (Pillars ① and ②)
+    middleware = build_middleware(worker_model()) + [skills_mw]
+
+    # Create the deep agent
+    wellness_agent = create_deep_agent(
+        model=coordinator_model(),
+        backend=make_backend(),
+        tools=tools,
+        subagents=subagents,
+        middleware=middleware,
+        system_prompt=SYSTEM_PROMPT,
+    )
+    return wellness_agent
+

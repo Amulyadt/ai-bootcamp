@@ -1,0 +1,295 @@
+[
+  {
+    "n": 1,
+    "conversation": 1,
+    "kind": "Plans",
+    "prompt": "Hi, I'm Sam. Start my 30-day wellness challenge.",
+    "seconds": 238.8,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "read_file",
+      "search_guide",
+      "remember_preference",
+      "remember_preference",
+      "ls",
+      "write_todos",
+      "task",
+      "task",
+      "task",
+      "write_todos",
+      "ls",
+      "write_file",
+      "write_todos",
+      "write_file",
+      "write_todos",
+      "task",
+      "read_file",
+      "read_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "read_file",
+      "read_file",
+      "read_file",
+      "task",
+      "task",
+      "task",
+      "edit_file",
+      "read_file",
+      "read_file",
+      "edit_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "grep",
+      "grep",
+      "grep",
+      "grep",
+      "grep",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "nutrition_specialist",
+      "mindfulness_specialist",
+      "general-purpose",
+      "exercise_specialist",
+      "nutrition_specialist",
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide",
+      "search_guide",
+      "ls",
+      "read_file",
+      "read_file",
+      "read_file",
+      "ls",
+      "search_guide",
+      "read_file",
+      "read_file",
+      "read_file"
+    ],
+    "summarized": 28,
+    "files_written": [
+      "sam_30_day_wellness_challenge.md",
+      "sam_day_01_check_in.md"
+    ],
+    "signals": [
+      "✓ recall_preferences",
+      "✓ write_todos"
+    ],
+    "reply": "The 30-day plan has been fully reviewed and finalized. Key improvements include:\n\n- Clear knee-safety rules, including pain and swelling guidance.\n- Explicit avoidance of jumping, running, deep knee bends, and twisting.\n- Safer substitutions for floor exercises and calf raises.\n- Peanut-allergy precautions covering labels, cross-contact, shared equipment, and emergency planning.\n- Flexible hydration guidance rather than a fixed quota.\n- Gentle breathing instructions without forced breath-holding.\n- Gradual progression based on knee response, not a rigid schedule.\n- Added weekly reviews, minimum-success options, and a post-challenge continuation plan.\n- Verified there are no peanut-butter, lunge, or inappropriate high-impact recommendations.\n\n**Final file:**\n- `/sam_30_day_wellness_challenge.md`",
+    "error": null
+  },
+  {
+    "n": 2,
+    "conversation": 1,
+    "kind": "Plans / Delegates / Offloads",
+    "prompt": "My goals are better sleep and less stress. I'm lightly active, have about 20 minutes a day, stairs and deep squats hurt my knee, no food limits besides peanuts, and I sleep about 6 hours.",
+    "seconds": 17.6,
+    "coordinator_tools": [
+      "remember_preference"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 2,
+    "files_written": [],
+    "signals": [
+      "✗ write_todos",
+      "✗ task",
+      "✗ file written"
+    ],
+    "reply": "I’ll tailor your challenge around:\n\n- **Primary goals:** better sleep and lower stress\n- **Daily time:** about 20 minutes\n- **Activity level:** lightly active\n- **Knee limits:** no stairs, deep squats, or other painful knee movements\n- **Nutrition:** flexible diet with strict peanut-allergy precautions\n- **Sleep baseline:** about 6 hours nightly\n\nMovement will remain gentle and low impact, while sleep routines, breathing, and stress-management practices get priority. These preferences have been saved.",
+    "error": null
+  },
+  {
+    "n": 3,
+    "conversation": 1,
+    "kind": "Delegates",
+    "prompt": "Give me a knee-safe week of workouts.",
+    "seconds": 131.5,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "task",
+      "search_guide",
+      "write_todos",
+      "write_file",
+      "write_todos",
+      "read_file",
+      "task",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "grep",
+      "grep",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "exercise_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide",
+      "read_file"
+    ],
+    "summarized": 13,
+    "files_written": [
+      "sam_knee_safe_week_workouts.md"
+    ],
+    "signals": [
+      "✓ task"
+    ],
+    "reply": "The 7-day knee-safe workout plan is finalized. I incorporated the safety-audit refinements:\n\n- Walking is limited to **flat, even ground**, avoiding hills and uneven surfaces.\n- Any movement reproducing **stair-like knee pain** should be skipped, even if low impact.\n- Flare-day instructions explicitly say to skip painful movements.\n- Next-day symptoms now have a clearer threshold for reducing the following session.\n\n**Updated file**\n- `/sam_knee_safe_week_workouts.md`\n\n**Previously finalized**\n- `/sam_30_day_wellness_challenge.md`",
+    "error": null
+  },
+  {
+    "n": 4,
+    "conversation": 1,
+    "kind": "Track progress",
+    "prompt": "Day 3 check-in: skipped the walk, knee was sore, slept 6 hours.",
+    "seconds": 53.8,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "read_file",
+      "read_file",
+      "task",
+      "task",
+      "read_file",
+      "write_todos",
+      "write_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 8,
+    "files_written": [
+      "sam_day_3_check_in.md"
+    ],
+    "signals": [
+      "✓ file written"
+    ],
+    "reply": "Skipping Day 3 was the right call—don’t make up the missed workout.\n\n- **Today:** Rest, or do up to 10 minutes of pain-free breathing, gentle upper-body mobility, ankle pumps, and seated glute squeezes.\n- **Avoid:** Stairs, hills, uneven ground, deep knee bending, twisting, kneeling, and impact.\n- **Next session:** If the knee returns close to its normal baseline, try Day 4 recovery mobility at **50–75% duration**. If it remains sore, take another flare/rest day.\n- **Tonight:** Since you slept 6 hours, prioritize a calm 20-minute wind-down and an earlier bedtime rather than extra exercise.\n- **Get medical help** for major swelling, redness/warmth, locking, giving way, inability to bear weight, fever, calf swelling, or severe/worsening pain.\n\nSaved the complete check-in guidance to:\n\n- `/sam_day_3_check_in.md`",
+    "error": null
+  },
+  {
+    "n": 5,
+    "conversation": 1,
+    "kind": "Adapts",
+    "prompt": "The morning walk isn't working, I'm not a morning person.",
+    "seconds": 9.8,
+    "coordinator_tools": [
+      "recall_preferences",
+      "remember_preference",
+      "grep"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 2,
+    "files_written": [],
+    "signals": [
+      "✓ remember_preference"
+    ],
+    "reply": "Let’s drop the morning walk. Schedule your walk for **late afternoon or early evening**, whenever you’re more likely to follow through.\n\nAim for **10–20 minutes on a flat route at an easy pace**, and finish at least an hour before bed if late exercise feels stimulating. On sore-knee days, replace it with rest or pain-free seated/upper-body movement.\n\nI’ll treat future walks and workouts as **later-in-the-day activities**, not morning tasks.",
+    "error": null
+  },
+  {
+    "n": 6,
+    "conversation": 1,
+    "kind": "Weekly summary",
+    "prompt": "Write my week 1 summary.",
+    "seconds": 79.3,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "read_file",
+      "ls",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "write_todos",
+      "write_file",
+      "write_todos",
+      "write_todos"
+    ],
+    "task_calls": [
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "grep",
+      "grep",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file"
+    ],
+    "summarized": 12,
+    "files_written": [
+      "sam_week_1_summary.md"
+    ],
+    "signals": [
+      "✓ read_file",
+      "✓ file written"
+    ],
+    "reply": "## Week 1 recap\n\n- Focused on **better sleep and lower stress** through brief wind-down practices and low-impact movement.\n- Day 3 showed **6 hours of sleep** and a **sore knee**. Skipping that workout was the right safety-first choice.\n- Exercise was adjusted to Sam’s preference: **late afternoon or early evening, not mornings**.\n- Week 2 should prioritize a consistent wind-down, gradual sleep improvements, and only pain-free, knee-safe movement.\n- Available check-ins don’t confirm full-week adherence or improvement, so the summary avoids assuming unreported progress.\n\n**File:** [Sam’s Week 1 Wellness Summary](sandbox:/sam_week_1_summary.md)",
+    "error": null
+  },
+  {
+    "n": 7,
+    "conversation": 2,
+    "kind": "Remembers",
+    "prompt": "Suggest a snack for this afternoon.",
+    "seconds": 6.5,
+    "coordinator_tools": [
+      "recall_preferences"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Try **Greek yogurt with berries and a sprinkle of cinnamon**. It’s filling, protein-rich, and unlikely to interfere with sleep later.\n\nBecause of your peanut allergy, check the yogurt and any toppings for **peanut cross-contact warnings**.",
+    "error": null
+  },
+  {
+    "n": 8,
+    "conversation": 2,
+    "kind": "Remembers (adapted)",
+    "prompt": "When should I do my daily walk?",
+    "seconds": 5.3,
+    "coordinator_tools": [
+      "recall_preferences"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Aim for a **15–20 minute walk in the late afternoon, around 4–6 p.m.** This fits your preference to avoid mornings and may help reduce stress before evening.\n\nChoose a **flat, even route** for your knee. If pain increases, shorten the walk or stop; avoid hills and stairs.",
+    "error": null
+  }
+]

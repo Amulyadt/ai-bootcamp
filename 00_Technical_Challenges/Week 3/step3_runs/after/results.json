@@ -1,0 +1,309 @@
+[
+  {
+    "n": 1,
+    "conversation": 1,
+    "kind": "Plans",
+    "prompt": "Hi, I'm Sam. Start my 30-day wellness challenge.",
+    "seconds": 14.1,
+    "coordinator_tools": [
+      "recall_preferences",
+      "read_file"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences",
+      "✗ write_todos"
+    ],
+    "reply": "Sam, please share these three items before I personalize your 30-day challenge:\n\n1. **Goals:** What would you like to improve?  \n2. **Daily time:** How many minutes can you usually commit each day?  \n3. **Current activity level:** Sedentary, lightly active, moderately active, or very active?\n\nI’ll account for your bad knee with low-impact exercise and your peanut allergy in all nutrition guidance.",
+    "error": null
+  },
+  {
+    "n": 2,
+    "conversation": 1,
+    "kind": "Plans / Delegates / Offloads",
+    "prompt": "My goals are better sleep and less stress. I'm lightly active, have about 20 minutes a day, stairs and deep squats hurt my knee, no food limits besides peanuts, and I sleep about 6 hours.",
+    "seconds": 121.8,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "remember_preference",
+      "write_todos",
+      "ls",
+      "ls",
+      "read_file",
+      "ls",
+      "write_todos",
+      "task",
+      "task",
+      "task",
+      "write_todos",
+      "recall_preferences",
+      "search_guide",
+      "write_file",
+      "write_todos",
+      "read_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist",
+      "nutrition_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 12,
+    "files_written": [
+      "workspace/sam_30_day_wellness_challenge.md"
+    ],
+    "signals": [
+      "✓ write_todos",
+      "✓ task",
+      "✓ file written"
+    ],
+    "reply": "Your personalized 30-day challenge is ready. It includes:\n\n- Daily practices capped at **20 minutes**\n- Gradual sleep-schedule adjustments\n- Stress-management and mindfulness exercises\n- Low-impact, knee-friendly movement with seated alternatives\n- No stairs, deep squats, or high-impact exercise\n- Peanut-allergy and cross-contact precautions\n- Weekly reviews and a simple progress scorecard\n- Clear pain-based stopping rules\n\n**Saved file:**  \n`/workspace/sam_30_day_wellness_challenge.md`",
+    "error": null
+  },
+  {
+    "n": 3,
+    "conversation": 1,
+    "kind": "Delegates",
+    "prompt": "Give me a knee-safe week of workouts.",
+    "seconds": 73.0,
+    "coordinator_tools": [
+      "recall_preferences",
+      "read_file",
+      "search_guide",
+      "write_todos",
+      "task",
+      "write_todos",
+      "write_file",
+      "write_todos",
+      "read_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide"
+    ],
+    "summarized": 9,
+    "files_written": [
+      "workspace/sam_knee_safe_workout_week.md"
+    ],
+    "signals": [
+      "✓ task"
+    ],
+    "reply": "Created a specialist-designed 7-day workout plan tailored to Sam’s:\n\n- 20-minute maximum workout window\n- Lightly active baseline\n- Better-sleep and lower-stress goals\n- Knee restrictions, including no impact, stairs, hills, deep squats, lunges, kneeling, or rapid pivots\n\nEvery session lasts **12–18 minutes** and includes seated alternatives, recovery work, progression guidance, and clear pain-stopping rules.\n\n**Saved file:** [sam_knee_safe_workout_week.md](sandbox:/workspace/sam_knee_safe_workout_week.md)",
+    "error": null
+  },
+  {
+    "n": 4,
+    "conversation": 1,
+    "kind": "Track progress",
+    "prompt": "Day 3 check-in: skipped the walk, knee was sore, slept 6 hours.",
+    "seconds": 83.4,
+    "coordinator_tools": [
+      "recall_preferences",
+      "ls",
+      "search_guide",
+      "remember_preference",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "write_todos",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "grep",
+      "read_file",
+      "read_file",
+      "edit_file",
+      "edit_file",
+      "write_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide"
+    ],
+    "summarized": 11,
+    "files_written": [
+      "workspace/sam_30_day_wellness_challenge.md",
+      "workspace/sam_day_3_check_in.md",
+      "workspace/sam_knee_safe_workout_week.md"
+    ],
+    "signals": [
+      "✓ file written"
+    ],
+    "reply": "Day 3 is recorded: **6 hours of sleep, walk skipped, knee sore**. Skipping the walk was a sensible precaution and does not derail the challenge.\n\n**Safest Day 4 step:** Complete a **10–15 minute seated upper-body reset**, keeping the leg relaxed. Avoid walking, cycling, and lower-body strengthening until the knee returns to its usual baseline. If ordinary movement hurts or symptoms worsen, do only slow breathing/relaxation.\n\nSeek medical advice for worsening pain, difficulty bearing weight, notable swelling, locking, giving way, redness/warmth, or persistent symptoms.\n\nUpdated files:\n- `/workspace/sam_day_3_check_in.md`\n- `/workspace/sam_30_day_wellness_challenge.md`\n- `/workspace/sam_knee_safe_workout_week.md`",
+    "error": null
+  },
+  {
+    "n": 5,
+    "conversation": 1,
+    "kind": "Adapts",
+    "prompt": "The morning walk isn't working, I'm not a morning person.",
+    "seconds": 256.7,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "remember_preference",
+      "ls",
+      "read_file",
+      "write_todos",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "task",
+      "edit_file",
+      "read_file",
+      "grep",
+      "read_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "grep",
+      "grep",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "read_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "edit_file",
+      "grep",
+      "edit_file",
+      "grep",
+      "grep",
+      "grep",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 36,
+    "files_written": [
+      "workspace/sam_30_day_wellness_challenge.md"
+    ],
+    "signals": [
+      "✓ remember_preference"
+    ],
+    "reply": "The 30-day challenge is now consistently flare-safe:\n\n- Replaced remaining generic “flat walk/equivalent” instructions.\n- Added already-tolerated, low-resistance cycling as an alternative.\n- Specified seated upper-body movement only during a flare.\n- Added guidance to stop and switch to the seated option if symptoms rise.\n- Preserved each day’s original timing and focus.\n\nUpdated file:\n\n- `/workspace/sam_30_day_wellness_challenge.md`",
+    "error": null
+  },
+  {
+    "n": 6,
+    "conversation": 1,
+    "kind": "Weekly summary",
+    "prompt": "Write my week 1 summary.",
+    "seconds": 64.4,
+    "coordinator_tools": [
+      "recall_preferences",
+      "write_todos",
+      "ls",
+      "read_file",
+      "read_file",
+      "read_file",
+      "write_todos",
+      "task",
+      "task",
+      "write_todos",
+      "write_file",
+      "read_file",
+      "write_todos"
+    ],
+    "task_calls": [
+      "exercise_specialist",
+      "mindfulness_specialist"
+    ],
+    "specialist_tools": [
+      "search_guide",
+      "search_guide"
+    ],
+    "summarized": 11,
+    "files_written": [
+      "workspace/sam_week_1_summary.md"
+    ],
+    "signals": [
+      "✓ read_file",
+      "✓ file written"
+    ],
+    "reply": "Week 1 summary completed.\n\n**Key findings:**\n- Only the **Day 3 check-in** was available, so no reliable weekly trends can be calculated.\n- Recorded sleep was **6 hours**.\n- Skipping the walk because of knee soreness was an appropriate symptom-guided adjustment.\n- No knee red flags were reported.\n- Week 2 should emphasize a simple evening routine, flare-safe movement, and more consistent tracking of sleep, stress, completion, and knee status.\n\n**File written:**\n- `/workspace/sam_week_1_summary.md`",
+    "error": null
+  },
+  {
+    "n": 7,
+    "conversation": 2,
+    "kind": "Remembers",
+    "prompt": "Suggest a snack for this afternoon.",
+    "seconds": 5.4,
+    "coordinator_tools": [
+      "recall_preferences"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Try **apple slices with sunflower-seed butter**—a satisfying mix of fiber, carbs, and healthy fats.\n\nBecause of your peanut allergy, choose sunflower butter labeled **peanut-free** and check for cross-contact warnings.",
+    "error": null
+  },
+  {
+    "n": 8,
+    "conversation": 2,
+    "kind": "Remembers (adapted)",
+    "prompt": "When should I do my daily walk?",
+    "seconds": 8.1,
+    "coordinator_tools": [
+      "recall_preferences",
+      "search_guide"
+    ],
+    "task_calls": [],
+    "specialist_tools": [],
+    "summarized": 0,
+    "files_written": [],
+    "signals": [
+      "✓ recall_preferences"
+    ],
+    "reply": "Aim for a **10–20 minute walk in the late afternoon or early evening**, such as after work or dinner, ideally finishing **1–2 hours before bedtime**. That fits your preference against morning walks and may help reduce stress before sleep.\n\nBecause your knee was recently sore:\n\n- Use a **flat, even route** and an easy pace.\n- Avoid stairs and steep hills.\n- If your knee isn’t back to baseline, shorten the walk or replace it with gentle, pain-free seated movement.\n- Stop if pain increases, swelling develops, or your gait changes.",
+    "error": null
+  }
+]
