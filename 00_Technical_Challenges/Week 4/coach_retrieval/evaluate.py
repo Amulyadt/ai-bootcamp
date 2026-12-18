@@ -72,7 +72,7 @@ def recall_at_k(retriever, cases: list[EvalCase], k: int = 5) -> float:
     raise NotImplementedError("evaluate.py: implement recall_at_k (Task 5)")
 
 
-def contextual_relevancy(retriever, cases: list[EvalCase], judge: str, k: int = 5) -> float:
+def contextual_relevancy(retriever, cases: list[EvalCase], judge, k: int = 5) -> float:
     """Average DeepEval contextual-relevancy over the cases.  Session 7 + Task 5.
 
     Recall says the passage was *there*; this judged metric says it was
@@ -82,7 +82,7 @@ def contextual_relevancy(retriever, cases: list[EvalCase], judge: str, k: int = 
     Args:
         retriever: a ``retrieve(query, k)`` callable.
         cases: the reviewed cases (skip ``red_flag`` ones).
-        judge: the judge model name (``models.judge_model()``).
+        judge: the DeepEval judge model (``models.judge_model()``).
         k: how many chunks to put in the ``retrieval_context``.
 
     Returns:
