@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+from rank_bm25 import BM25Okapi
 
 from .corpus import Document
 
@@ -94,7 +95,12 @@ def build_bm25_retriever(corpus: list[Document]) -> Retriever:
         way you tokenize the query (lowercase word split is fine). ``get_scores``
         returns a score per chunk; take the top k. This is Session 8 Task 2.
     """
-    raise NotImplementedError("retrievers.py: implement build_bm25_retriever (Task 2)")
+    corpus_texts = [doc.text for doc in corpus]
+    tokenized_corpus = [text.lower().split() for text in corpus_texts]
+    bm25 = BM25Okapi(tokenized_corpus)  
+    scores = bm25.get_scores(tokenize(query))
+
+    
 
 
 def build_hybrid_retriever(dense: Retriever, bm25: Retriever, rrf_k: int = 60) -> Retriever:
