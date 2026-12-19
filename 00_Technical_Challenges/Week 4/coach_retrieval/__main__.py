@@ -58,7 +58,7 @@ def cmd_ask(args) -> None:
     retriever = _build_retrievers([args.retriever])[args.retriever]
     coach = build_coach(retriever)
     result = coach.invoke({"messages": [{"role": "user", "content": args.message}]})
-    print(result["messages"][-1].content)
+    print(result["messages"][-1].text)
 
 
 def cmd_eval(args) -> None:

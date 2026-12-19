@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+import re
 from rank_bm25 import BM25Okapi
 
 from .corpus import Document
@@ -73,6 +74,12 @@ def load_reranker(model_name: str = "BAAI/bge-reranker-v2-m3"):
 
     return CrossEncoder(model_name)
 
+def tokenize(text: str) -> list[str]:
+    """Tokenize text into lowercase words, stripping punctuation.
+
+    This is the same tokenization used by the BM25 retriever.
+    """
+    return re.findall(r"[a-z0-9]+", text.lower())
 
 # --------------------------------------------------------------------------- #
 # ✏️ YOURS TO WRITE - the three improvements.                                  #
@@ -96,12 +103,19 @@ def build_bm25_retriever(corpus: list[Document]) -> Retriever:
         returns a score per chunk; take the top k. This is Session 8 Task 2.
     """
     corpus_texts = [doc.text for doc in corpus]
-    tokenized_corpus = [text.lower().split() for text in corpus_texts]
-    bm25 = BM25Okapi(tokenized_corpus)  
-    scores = bm25.get_scores(tokenize(query))
+    tokenized_corpus = [tokenize(text) for text in corpus_texts]
+    bm25 = BM25Okapi(tokenized_corpus)
 
-    
 
+    def retrieve(query: str, k: int = 5) -> list[RetrievedDocument]:
+        tokenized_query = tokenize(query)
+        scores = bm25.get_scores(tokenized_query)
+        top_indices = np.argsort(-scores)[:k]
+        return [
+            RetrievedDocument(corpus[i].id, corpus[i].text, float(scores[i]), corpus[i].source)
+            for i in top_indices
+        ]
+    return retrieve
 
 def build_hybrid_retriever(dense: Retriever, bm25: Retriever, rrf_k: int = 60) -> Retriever:
     """Fuse the dense and BM25 rankings with Reciprocal Rank Fusion.  Task 3.
@@ -124,8 +138,41 @@ def build_hybrid_retriever(dense: Retriever, bm25: Retriever, rrf_k: int = 60) -
         add ``1 / (rrf_k + rank)`` (rank starting at 1) across the lists it
         appears in; sort by the summed weight and keep the top k. This is Task 3.
     """
-    raise NotImplementedError("retrievers.py: implement build_hybrid_retriever (Task 3)")
+    def retrieve(query: str, k: int = 5) -> list[RetrievedDocument]:
 
+        dense_results = dense(query, k * 2)
+        bm25_results = bm25(query, k * 2)
+
+        score_dict = {}
+        doc_dict = {}
+
+        for results in [dense_results, bm25_results]:
+            for rank, doc in enumerate(results, start=1):
+
+                doc_dict[doc.id] = doc
+
+                score_dict[doc.id] = (
+                    score_dict.get(doc.id, 0.0)
+                    + 1 / (rrf_k + rank)
+                )
+
+        top_ids = sorted(
+            score_dict,
+            key=lambda doc_id: score_dict[doc_id],
+            reverse=True
+        )[:k]
+
+        return [
+            RetrievedDocument(
+                doc_id,
+                doc_dict[doc_id].text,
+                float(score_dict[doc_id]),
+                doc_dict[doc_id].source
+            )
+            for doc_id in top_ids
+        ]
+
+    return retrieve
 
 def build_rerank_retriever(base: Retriever, reranker, candidate_k: int = 20) -> Retriever:
     """Retrieve a wide pool, then re-score it with a cross-encoder.  Task 4.
@@ -150,4 +197,19 @@ def build_rerank_retriever(base: Retriever, reranker, candidate_k: int = 20) -> 
         per candidate; ``numpy.argsort(-scores)[:k]`` gives the winners. The
         reranker is stage two - never run it over the whole corpus. This is Task 4.
     """
-    raise NotImplementedError("retrievers.py: implement build_rerank_retriever (Task 4)")
+    def retrieve(query: str, k: int = 5) -> list[RetrievedDocument]:
+        candidates = base(query, candidate_k)
+        pairs = [[query, c.text] for c in candidates]
+        scores = reranker.predict(pairs)
+        top_indices = np.argsort(-scores)[:k]
+        return [
+            RetrievedDocument(
+                candidates[i].id,
+                candidates[i].text,
+                float(scores[i]),
+                candidates[i].source
+            )
+            for i in top_indices
+        ]
+
+    return retrieve
