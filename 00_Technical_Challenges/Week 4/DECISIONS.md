@@ -13,7 +13,7 @@ I selected the rerank retriever for the Pocket Wellness Coach, combining hybrid 
 
 **The number behind it**
 
-No specific query type consistently separated rerank from dense retrieval on this evaluation set, likely because the dataset is small, contains only one file per topic, and all four retrievers achieved 100% recall@5.
+Query types where the winner pulled ahead: None conclusively. Exact-keyword queries (TDEE), semantic queries (hydration), and near-duplicate queries (beginner versus advanced workouts) did not establish a clear advantage for rerank over dense. All four retrievers achieved 100% recall@5, and the contextual relevancy difference was within observed judge variability.
 
 Measured results (Dec 19, 2026). `k=5` throughout. Recall uses the 9 non-`red_flag`
 cases. The judge is `gpt-6.1-terra` via DeepEval `ContextualRelevancyMetric`.
@@ -43,7 +43,7 @@ I would switch to dense retrieval if repeated evaluations on a larger dataset sh
 
 ## The improvement
 
-Before the tokenization fix, BM25 performed below the dense baseline of 100% recall@5; after the fix, BM25 matched the dense baseline, eliminating the observed retrieval gap.
+Comparison with the dense baseline: Before the tokenization fix, BM25 achieved 89% recall@5 (8/9), compared with dense's 100% (9/9). After the fix, BM25 improved by 11 percentage points to 100%, matching the dense baseline without outperforming it.
 
 ## The call: Improve BM25 tokenization
 
