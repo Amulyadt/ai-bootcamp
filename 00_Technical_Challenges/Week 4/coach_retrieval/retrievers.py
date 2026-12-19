@@ -81,9 +81,7 @@ def tokenize(text: str) -> list[str]:
     """
     return re.findall(r"[a-z0-9]+", text.lower())
 
-# --------------------------------------------------------------------------- #
-# ✏️ YOURS TO WRITE - the three improvements.                                  #
-# --------------------------------------------------------------------------- #
+
 def build_bm25_retriever(corpus: list[Document]) -> Retriever:
     """Build a BM25 retriever over the same chunks.  Session 8 Task 2.
 
